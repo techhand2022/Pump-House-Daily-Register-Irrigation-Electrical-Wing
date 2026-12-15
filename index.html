@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Irrigation Pump House Daily Register</title>
+<meta name="claude:search" content="A daily register for 46 irrigation pump houses with a live dashboard, equipment list, pumping time log, AMC contractor details, motor lifting and lowering log and complaint register. Share any tab to WhatsApp or export to Excel. Has four colour themes and an animated logo.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+:root,[data-theme=ocean]{--bg:#eaf6fb;--sf:#fff;--tx:#0d2b3a;--mu:#5b7c8c;--ac:#0a8fb8;--ac2:#14c4a0;--bd:#cfe5ee;--hd:linear-gradient(120deg,#06506e,#0a8fb8 60%,#14c4a0);--ok:#14a36b;--wa:#e0a100;--er:#d6423f}
+[data-theme=night]{--bg:#0b1620;--sf:#12212e;--tx:#e3f1f7;--mu:#86a5b5;--ac:#3cc3ee;--ac2:#4ae3b8;--bd:#223a4b;--hd:linear-gradient(120deg,#071a26,#0e3a52 60%,#0f6b66);--ok:#3fd18f;--wa:#f2c24b;--er:#ff7a74}
+[data-theme=forest]{--bg:#eef5e8;--sf:#fff;--tx:#1c2e17;--mu:#66795f;--ac:#3b8a2e;--ac2:#b8c823;--bd:#d6e4cb;--hd:linear-gradient(120deg,#1f4d1a,#3b8a2e 60%,#9bb81f);--ok:#2f9e44;--wa:#d99a00;--er:#cf3b36}
+[data-theme=sunset]{--bg:#fff1e8;--sf:#fff;--tx:#3a1d12;--mu:#8a6a5c;--ac:#e0562b;--ac2:#f2a31b;--bd:#f2d9c9;--hd:linear-gradient(120deg,#8a2a14,#e0562b 60%,#f2a31b);--ok:#1f9d63;--wa:#c98500;--er:#c8302d}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Sora,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;transition:background .4s}
+header{background:var(--hd);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:18px;font-weight:800;flex:1;min-width:180px}
+header small{display:block;font-weight:400;opacity:.85;font-size:12px}
+.logo{width:52px;height:52px;flex:none}
+.imp{transform-origin:26px 28px;animation:spin 3s linear infinite}
+.w1{animation:wv 2.4s ease-in-out infinite alternate}.w2{animation:wv 3.2s ease-in-out infinite alternate-reverse}
+.drop{animation:bob 2.4s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes wv{to{transform:translateX(-6px)}}@keyframes bob{50%{transform:translateY(-2px)}}
+.themebtn{background:#ffffff26;color:#fff;border:1px solid #ffffff66;border-radius:20px;padding:8px 14px;font:inherit;cursor:pointer}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;background:var(--sf);border-bottom:1px solid var(--bd);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+nav button{flex:none;border:0;background:transparent;color:var(--mu);font:inherit;font-weight:600;padding:9px 14px;border-radius:20px;cursor:pointer}
+nav button.on{background:var(--ac);color:#fff}
+main{padding:14px;max-width:1200px;margin:auto}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:12px;border-left:5px solid var(--ac)}
+.kpi b{display:block;font-size:26px}.kpi span{color:var(--mu);font-size:12px}
+.chips{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.chip{border:1px solid var(--bd);background:var(--sf);color:var(--tx);border-radius:16px;padding:6px 12px;font:inherit;cursor:pointer}
+.chip.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.card.run{border-color:var(--ok);box-shadow:0 0 0 2px #14a36b22}
+.card h4{margin:0;font-size:14px;outline:none}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mu)}
+.run .dot{background:var(--ok);animation:pl 1.2s infinite}
+@keyframes pl{50%{box-shadow:0 0 0 6px #14a36b00;transform:scale(1.2)}0%{box-shadow:0 0 0 0 #14a36b88}}
+.meta{color:var(--mu);font-size:12px}
+.bad{color:var(--er);font-weight:600}
+.btn{border:0;background:var(--ac);color:#fff;border-radius:10px;padding:8px 12px;font:inherit;font-weight:600;cursor:pointer}
+.btn.g{background:#1faa59}.btn.x{background:var(--ac2);color:#06303a}.btn.o{background:transparent;color:var(--tx);border:1px solid var(--bd)}.btn.s{padding:5px 8px;font-size:12px}
+.panel{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:12px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:end}
+label{font-size:11px;color:var(--mu);display:flex;flex-direction:column;gap:3px}
+input,select{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px;width:100%}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}.bar select{width:auto;max-width:200px}.bar .sp{flex:1}
+.tw{overflow-x:auto;border:1px solid var(--bd);border-radius:14px;background:var(--sf)}
+table{border-collapse:collapse;width:100%;min-width:560px}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--bd);white-space:nowrap}
+th{font-size:12px;color:var(--mu)}
+.empty{padding:24px;text-align:center;color:var(--mu)}
+.st{padding:3px 9px;border-radius:12px;font-size:12px;font-weight:600;border:0;cursor:pointer;color:#fff}
+.Open{background:var(--er)}.Progress{background:var(--wa)}.Resolved{background:var(--ok)}
+#toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:20px;opacity:0;transition:.3s;pointer-events:none}
+#toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<header>
+<svg class="logo" viewBox="0 0 52 52" aria-label="Pump house logo"><defs><clipPath id="c"><circle cx="26" cy="26" r="24"/></clipPath></defs>
+<circle cx="26" cy="26" r="24" fill="#ffffff22" stroke="#fff" stroke-width="2"/>
+<g clip-path="url(#c)"><path class="w1" d="M-10 38q9-6 18 0t18 0 18 0 18 0v20h-72z" fill="#ffffff55"/><path class="w2" d="M-10 43q9-5 18 0t18 0 18 0 18 0v15h-72z" fill="#ffffffaa"/></g>
+<path class="drop" d="M26 6c5 7 8 11 8 15a8 8 0 0 1-16 0c0-4 3-8 8-15z" fill="#fff"/>
+<g class="imp" fill="#0a8fb8"><circle cx="26" cy="28" r="1.8"/><path d="M26 28l-2-5q2-2 4 0z M26 28l5 1q1 2-1 4z M26 28l-3 4q-2 0-3-3z" opacity=".0"/></g></svg>
+<h1>Irrigation Pump House Daily Register<small>46 pump houses · running, pumping, AMC, motors, complaints</small></h1>
+<button class="themebtn" id="th">🎨 Theme</button></header>
+<nav id="nav"></nav><main id="app"></main><div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={names:Array.from({length:46},(_,i)=>'Pump House '+(i+1)),d:{eq:[],pump:[],amc:[],lift:[],comp:[]}};
+try{const r=localStorage.getItem('pumpreg1');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem('pumpreg1',JSON.stringify(S))}catch(e){}};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.className='on';setTimeout(()=>t.className='',2200)};
+const TH=['ocean','night','forest','sunset'];let ti=matchMedia('(prefers-color-scheme:dark)').matches?1:0;
+const setTh=()=>{document.documentElement.dataset.theme=TH[ti]};setTh();
+$('#th').onclick=()=>{ti=(ti+1)%4;setTh();toast('Theme: '+TH[ti])};
+const now=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
+const today=()=>now().slice(0,10);
+const TABS={
+eq:{t:'Equipment',f:[['ph','Pump house','ph'],['type','Type','sel',['Motor','Pump','Vacuum Motor','HT Panel','LT Panel','Other']],['name','Name / tag','text'],['rating','Rating (kW / HP / kV)','text'],['qty','Qty','number']],add:'+ New equipment'},
+pump:{t:'Pumping Time',f:[['ph','Pump house','ph'],['start','Pumping started','datetime-local'],['stop','Pumping stopped','datetime-local'],['hours','Pumping time (hours)','number']],add:'+ Add entry'},
+amc:{t:'AMC Contractors',f:[['ph','Pump house','ph'],['contractor','Contractor','text'],['mobile','Mobile number','tel'],['agr','Agreement date','date'],['hand','Site handover date','date'],['comp','Contract completion','date']],add:'+ Add contract'},
+lift:{t:'Motor Lifting / Lowering',f:[['ph','Pump house','ph'],['date','Date','date'],['motor','Motor (no. / tag)','text'],['act','Action','sel',['Lifting','Lowering']],['rem','Remarks','text']],add:'+ Add entry'},
+comp:{t:'Complaints',f:[['ph','Pump house','ph'],['date','Date','date'],['text','Complaint','text'],['status','Status','sel',['Open','In Progress','Resolved']]],add:'+ Register complaint'}};
+const order=['home','eq','pump','amc','lift','comp'];let cur='home',flt='all',hf='';
+const H=i=>S.names[i]||'—';
+const running=()=>new Set(S.d.pump.filter(p=>p.start&&!p.stop).map(p=>+p.ph));
+const diffH=(a,b)=>Math.max(0,Math.round((new Date(b)-new Date(a))/36e5*100)/100);
+function nav(){$('#nav').innerHTML=order.map(k=>`<button class="${k==cur?'on':''}" data-k="${k}">${k=='home'?'🏠 Dashboard':(order.indexOf(k))+'. '+TABS[k].t}</button>`).join('');
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{cur=b.dataset.k;hf='';draw()})}
+function draw(){nav();cur=='home'?home():tab(cur);window.scrollTo(0,0)}
+function home(){const R=running(),C=S.d.comp,open=C.filter(c=>c.status=='Open').length,prog=C.filter(c=>c.status=='In Progress').length,res=C.filter(c=>c.status=='Resolved').length;
+const per=i=>C.filter(c=>+c.ph==i&&c.status!='Resolved').length;
+let ids=[...Array(46).keys()].filter(i=>flt=='all'||(flt=='run'&&R.has(i))||(flt=='idle'&&!R.has(i))||(flt=='cmp'&&per(i)>0));
+$('#app').innerHTML=`<div class="kpis"><div class="kpi"><b>46</b><span>Pump houses</span></div><div class="kpi" style="border-color:var(--ok)"><b>${R.size}</b><span>Running now</span></div><div class="kpi"><b>${46-R.size}</b><span>Idle</span></div><div class="kpi" style="border-color:var(--er)"><b>${open}</b><span>Open complaints</span></div><div class="kpi" style="border-color:var(--wa)"><b>${prog}</b><span>In progress</span></div><div class="kpi" style="border-color:var(--ok)"><b>${res}</b><span>Resolved</span></div></div>
+<div class="chips">${[['all','All'],['run','Running'],['idle','Idle'],['cmp','With complaints']].map(([k,l])=>`<button class="chip ${flt==k?'on':''}" data-f="${k}">${l}</button>`).join('')}</div>
+<div class="grid">${ids.map(i=>{const r=R.has(i),n=per(i),eq=S.d.eq.filter(e=>+e.ph==i).length;return `<div class="card ${r?'run':''}"><h4 contenteditable data-i="${i}" title="Tap to rename">${esc(H(i))}</h4><span class="pill"><i class="dot"></i>${r?'Running':'Idle'}</span><span class="meta">${eq} equipment items</span><span class="${n?'bad':'meta'}">${n?n+' pending complaint'+(n>1?'s':''):'No pending complaints'}</span><button class="btn s ${r?'':'g'}" data-t="${i}">${r?'■ Stop pump':'▶ Start pump'}</button></div>`}).join('')||'<div class="empty">Nothing matches this filter.</div>'}</div>`;
+document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{flt=b.dataset.f;home()});
+document.querySelectorAll('h4[data-i]').forEach(h=>h.onblur=()=>{S.names[h.dataset.i]=h.textContent.trim()||S.names[h.dataset.i];save()});
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const i=+b.dataset.t;if(running().has(i)){const p=S.d.pump.find(p=>+p.ph==i&&p.start&&!p.stop);p.stop=now();p.hours=p.hours||diffH(p.start,p.stop)}else S.d.pump.push({ph:i,start:now(),stop:'',hours:''});save();home()})}
+const cell=(f,v)=>f[2]=='ph'?esc(H(+v)):f[2]=='datetime-local'?esc(String(v||'').replace('T',' ')):esc(v);
+const rowsOf=k=>S.d[k].map((r,i)=>({r,i})).filter(x=>hf===''||+x.r.ph==+hf);
+const plain=k=>{const T=TABS[k];return rowsOf(k).map(({r})=>{const o={};T.f.forEach(f=>o[f[1]]=f[2]=='ph'?H(+r[f[0]]):(r[f[0]]??''));return o})};
+function tab(k){const T=TABS[k],rs=rowsOf(k);
+$('#app').innerHTML=`<div class="panel"><b>${T.t}</b><div class="form" style="margin-top:8px">${T.f.map(f=>`<label>${f[1]}${f[2]=='ph'?`<select id="f_${f[0]}">${S.names.map((n,i)=>`<option value="${i}">${esc(n)}</option>`).join('')}</select>`:f[2]=='sel'?`<select id="f_${f[0]}">${f[3].map(o=>`<option>${o}</option>`).join('')}</select>`:`<input id="f_${f[0]}" type="${f[2]}" ${f[2]=='number'?'step="any" min="0"':''} ${f[2]=='date'?`value="${today()}"`:''}>`}</label>`).join('')}<button class="btn" id="add">${T.add}</button></div></div>
+<div class="bar"><select id="hf"><option value="">All pump houses</option>${S.names.map((n,i)=>`<option value="${i}" ${hf!==''&&+hf==i?'selected':''}>${esc(n)}</option>`).join('')}</select><span class="sp"></span><button class="btn g" id="wa">WhatsApp share</button><button class="btn x" id="xl">Export to Excel</button></div>
+<div class="tw"><table><thead><tr>${T.f.map(f=>`<th>${f[1]}</th>`).join('')}${k=='comp'?'<th>Send</th>':''}<th></th></tr></thead><tbody>${rs.map(({r,i})=>`<tr>${T.f.map(f=>`<td>${f[0]=='status'?`<button class="st ${r.status.split(' ')[0]}" data-s="${i}">${esc(r.status)}</button>`:cell(f,r[f[0]])}</td>`).join('')}${k=='comp'?`<td><button class="btn g s" data-c="${i}">To contractor</button></td>`:''}<td><button class="btn o s" data-d="${i}" aria-label="Delete">🗑</button></td></tr>`).join('')}</tbody></table>${rs.length?'':'<div class="empty">No entries yet. Use the form above to add one.</div>'}</div>`;
+$('#hf').onchange=e=>{hf=e.target.value;tab(k)};
+$('#add').onclick=()=>{const o={};T.f.forEach(f=>o[f[0]]=$('#f_'+f[0]).value);
+if(k=='pump'){if(!o.start){return toast('Enter the pumping start time')}if(!o.hours&&o.start&&o.stop)o.hours=diffH(o.start,o.stop)}
+else if(k=='eq'&&!o.name){return toast('Enter the equipment name')}
+else if(k=='comp'&&!o.text){return toast('Describe the complaint')}
+else if(k=='amc'&&!o.contractor){return toast('Enter the contractor name')}
+S.d[k].push(o);save();tab(k);toast('Saved')};
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{if(b.dataset.arm){S.d[k].splice(+b.dataset.d,1);save();tab(k)}else{b.dataset.arm=1;b.textContent='Delete?';setTimeout(()=>{b.dataset.arm='';b.textContent='🗑'},2500)}});
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const r=S.d.comp[+b.dataset.s],L=['Open','In Progress','Resolved'];r.status=L[(L.indexOf(r.status)+1)%3];save();tab(k)});
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const r=S.d.comp[+b.dataset.c],a=S.d.amc.find(x=>+x.ph==+r.ph&&x.mobile);
+const msg=`Complaint – ${H(+r.ph)}\nDate: ${r.date}\nIssue: ${r.text}\nStatus: ${r.status}\nPlease attend at the earliest.`;
+if(!a)return toast('Add this pump house’s contractor mobile in the AMC tab first');
+let n=a.mobile.replace(/\D/g,'');if(n.length==10)n='91'+n;window.open('https://wa.me/'+n+'?text='+encodeURIComponent(msg),'_blank')});
+$('#wa').onclick=()=>{const d=plain(k);if(!d.length)return toast('Nothing to share yet');
+const txt=`*${T.t} – ${today()}*\n`+d.map((o,n)=>`${n+1}. `+Object.entries(o).filter(e=>e[1]!=='').map(e=>`${e[0]}: ${e[1]}`).join(' | ')).join('\n');
+window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank')};
+$('#xl').onclick=()=>xl(T.t,plain(k))}
+async function xl(name,data){if(!data.length)return toast('Nothing to export yet');
+try{const ws=XLSX.utils.json_to_sheet(data),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,name.slice(0,30).replace(/[\\\/?*\[\]:]/g,''));
+const buf=XLSX.write(wb,{type:'array',bookType:'xlsx'});const dl=await claude.use('downloads');
+if(!dl)return toast('Excel download is not available in this view');
+await dl.save({filename:name.replace(/\W+/g,'_')+'_'+today()+'.xlsx',data:new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})});toast('Excel ready')}catch(e){toast('Export cancelled or failed')}}
+draw();
+</script></body></html>
